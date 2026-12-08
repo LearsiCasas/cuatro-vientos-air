@@ -1,0 +1,423 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: #eef2f6;
+    color: #1e293b;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Barra superior oscura */
+header {
+    background-color: #1e2736;
+    color: #ffffff;
+    padding: 14px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+header .titulo {
+    font-weight: bold;
+    color: #fbbf24;
+    font-size: 16px;
+}
+
+header .badge-nac {
+    background-color: rgba(16, 185, 129, 0.2);
+    color: #6ee7b7;
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    margin-left: 10px;
+}
+
+header button {
+    background: none;
+    border: none;
+    color: #cbd5e1;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+header button:hover {
+    color: #ffffff;
+}
+
+/* Contenedor principal */
+main {
+    max-width: 1024px;
+    width: 100%;
+    margin: 25px auto;
+    padding: 0 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* Tarjetas blancas de secciones */
+.caja-blanca {
+    background-color: #ffffff;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    padding: 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.caja-blanca h2 {
+    font-size: 15px;
+    color: #334155;
+    margin-bottom: 14px;
+}
+
+/* Radios y Formularios */
+.radios {
+    display: flex;
+    gap: 16px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #475569;
+    margin-bottom: 16px;
+}
+
+.form-busqueda {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    align-items: end;
+    width: 100%;
+}
+
+.form-busqueda .btn-azul {
+    height: 35px;
+    width: 100%;
+}
+
+.campo label {
+    display: block;
+    font-size: 11px;
+    font-weight: bold;
+    color: #64748b;
+    margin-bottom: 4px;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="date"],
+input[type="time"],
+input[type="number"] {
+    width: 100%;
+    padding: 8px 10px;
+    font-size: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    background-color: #ffffff;
+}
+
+/* Botones */
+.btn-azul {
+    background-color: #3b99d8;
+    color: white;
+    border: none;
+    padding: 9px 16px;
+    border-radius: 5px;
+    font-weight: bold;
+    font-size: 13px;
+    cursor: pointer;
+    width: 100%;
+}
+
+.btn-azul:hover { background-color: #2980b9; }
+
+.btn-gris-ancho {
+    background-color: #7f8c8d;
+    color: white;
+    border: none;
+    padding: 9px;
+    border-radius: 5px;
+    font-weight: bold;
+    font-size: 12px;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 12px;
+}
+
+.btn-gris-ancho:hover { background-color: #6c7a7b; }
+
+.btn-oscuro-ancho {
+    background-color: #2c3e50;
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 5px;
+    font-weight: bold;
+    font-size: 12px;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 10px;
+}
+
+.btn-oscuro-ancho:hover { background-color: #1a252f; }
+
+.btn-verde {
+    background-color: #10b981;
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 5px;
+    font-weight: bold;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+/* Tablero de Vuelos (3 Columnas) */
+.titulo-seccion {
+    font-size: 18px;
+    font-weight: bold;
+    color: #1e293b;
+    margin-bottom: 14px;
+}
+
+.grid-vuelos {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.tarjeta-vuelo {
+    background-color: #ffffff;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.06);
+    display: flex;
+    flex-direction: column;
+}
+
+.tarjeta-img {
+    position: relative;
+    height: 145px;
+}
+
+.tarjeta-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.etiqueta {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    color: white;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 3px 8px;
+    border-radius: 4px;
+}
+
+.etiqueta-verde { background-color: #2ecc71; }
+.etiqueta-roja { background-color: #e74c3c; }
+
+.tarjeta-cuerpo {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex-grow: 1;
+}
+
+.tarjeta-ruta {
+    text-align: center;
+    font-weight: bold;
+    font-size: 14px;
+    margin-bottom: 12px;
+    color: #1e293b;
+}
+
+.tarjeta-info {
+    font-size: 12px;
+    color: #64748b;
+    border-bottom: 1px solid #f1f5f9;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+}
+
+.fila-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 4px;
+}
+
+.fila-info strong { color: #334155; }
+
+.tarjeta-precio {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.precio-valor {
+    font-weight: bold;
+    color: #10b981;
+    font-size: 15px;
+}
+
+.btn-agotado {
+    background-color: #bdc3c7;
+    color: #ffffff;
+    border: none;
+    padding: 9px;
+    border-radius: 5px;
+    font-weight: bold;
+    font-size: 12px;
+    width: 100%;
+    cursor: not-allowed;
+}
+
+/* Caja de Check-in por Correo */
+.input-grupo {
+    display: flex;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    overflow: hidden;
+    margin-top: 6px;
+}
+
+.input-prefijo {
+    background-color: #f1f5f9;
+    color: #475569;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 10px 12px;
+    border-right: 1px solid #cbd5e1;
+}
+
+.input-grupo input {
+    border: none;
+    border-radius: 0;
+    outline: none;
+}
+
+.item-checkin {
+    border: 1px solid #cbd5e1;
+    background-color: #f8fafc;
+    padding: 14px;
+    border-radius: 6px;
+    margin-top: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.pase-listo {
+    background-color: #d1fae5;
+    border: 1px dashed #059669;
+    color: #065f46;
+    padding: 8px 12px;
+    border-radius: 5px;
+    font-size: 12px;
+    text-align: center;
+}
+
+/* Modales (Ventanas emergentes) */
+.modal-fondo {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: rgba(0, 0, 0, 0.6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+}
+
+.modal-fondo.activo { display: flex; }
+
+.modal-caja {
+    background-color: #ffffff;
+    border-radius: 10px;
+    max-width: 500px;
+    width: 100%;
+    padding: 24px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.modal-caja.grande { max-width: 750px; }
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 10px;
+    margin-bottom: 16px;
+}
+
+.btn-cerrar {
+    background: none;
+    border: none;
+    font-size: 22px;
+    cursor: pointer;
+    color: #64748b;
+}
+
+.aviso-nacional {
+    background-color: #e0f2fe;
+    border: 1px solid #bae6fd;
+    color: #0369a1;
+    padding: 10px;
+    border-radius: 5px;
+    font-size: 12px;
+    margin-bottom: 14px;
+}
+
+/* Mapa de Asientos */
+.mapa-asientos {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    width: 220px;
+    margin: 10px auto;
+    background-color: #f1f5f9;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    text-align: center;
+    font-size: 12px;
+}
+
+.asiento {
+    padding: 6px 0;
+    border-radius: 4px;
+    border: 1px solid #cbd5e1;
+    background-color: #e2e8f0;
+    cursor: pointer;
+}
+
+.asiento:hover { background-color: #38bdf8; color: white; }
+.asiento.seleccionado { background-color: #0284c7; color: white; font-weight: bold; }
+.asiento.ocupado { background-color: #94a3b8; color: #cbd5e1; cursor: not-allowed; }
+
+/* Tabla Admin */
+table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 14px; }
+th, td { padding: 8px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+th { background-color: #f8fafc; }
+
+.oculto { display: none; }
+
+@media (max-width: 768px) {
+    .form-busqueda, .grid-vuelos { grid-template-columns: 1fr; }
+}

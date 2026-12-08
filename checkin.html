@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Check-in Digital | Aerolíneas Cuatro Vientos</title>
+    <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+    <header>
+        <div style="cursor: pointer;" onclick="window.location.href='index.html'">
+            <span class="titulo">✈ Aerolíneas Cuatro Vientos</span>
+            <span class="badge-nac">Check-in Nacional</span>
+        </div>
+        <div style="display: flex; gap: 15px;">
+            <a href="index.html" style="color: #cbd5e1; text-decoration: none; font-size: 12px;">Inicio</a>
+            <a href="vuelos.html" style="color: #fbbf24; text-decoration: none; font-size: 12px; font-weight: bold;">Buscar Vuelos</a>
+        </div>
+    </header>
+
+    <main style="max-width: 720px;">
+        <section class="caja-blanca" style="border-top: 4px solid #f59e0b;">
+            <h2 style="font-size: 18px; margin-bottom: 6px;">🎫 Mis Comprobantes / Check-in Digital</h2>
+            <p style="font-size: 12px; color: #64748b; margin-bottom: 18px;">
+                Vuelos nacionales dentro de México: no necesitas pasaporte ni identificación oficial para descargar tu pase. Solo ingresa el correo electrónico con el que compraste tu boleto.
+            </p>
+
+            <form onsubmit="buscarPorCorreo(event)">
+                <div class="campo">
+                    <label>Correo Electrónico del Pasajero *</label>
+                    <div class="input-grupo">
+                        <span class="input-prefijo">CORREO</span>
+                        <input type="email" id="checkin-correo" placeholder="ejemplo@correo.com" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn-oscuro-ancho">Buscar Reservación y Realizar Check-in</button>
+            </form>
+
+            <div id="resultado-checkin" style="margin-top: 20px;"></div>
+        </section>
+    </main>
+
+    <footer style="background-color: #1e2736; color: #94a3b8; text-align: center; padding: 16px; font-size: 11px; margin-top: auto;">
+        © 2026 Aerolíneas Cuatro Vientos. Sistema Integral de Operaciones Aeronáuticas.
+    </footer>
+
+       <script>
+        async function buscarPorCorreo(e) {
+            e.preventDefault();
+            var correo = document.getElementById('checkin-correo').value;
+            const res = await fetch('api.php?accion=buscar_correo', {
+                method: 'POST',
+                body: JSON.stringify({ correo: correo })
+            });
+            const lista = await res.json();
+            const cont = document.getElementById('resultado-checkin');
+
+            if (lista.length === 0) {
+                cont.innerHTML = '<div style="background:#fee2e2; color:#991b1b; padding:12px; border-radius:6px; font-size:12px; font-weight:bold;">No se encontraron vuelos registrados con el correo ' + correo + '.</div>';
+                return;
+            }
+
+            var html = '';
+            for (var i = 0; i < lista.length; i++) {
+                var r = lista[i];
+                var btnCheck = r.checkin_realizado == 0
+                    ? '<button type="button" onclick="hacerCheckin(\'' + r.clave_pnr + '\')" class="btn-verde">Confirmar Check-in</button>'
+                    : '<div class="pase-listo"><strong>PASE DE ABORDAR LISTO</strong><br>' + r.clave_pnr + '-' + r.asiento + '</div>';
+
+                var btnCancelar = r.abordado == 0
+                    ? '<button type="button" onclick="cancelarReserva(\'' + r.clave_pnr + '\')" style="background:#ef4444; color:white; border:none; padding:8px 12px; border-radius:5px; font-size:11px; font-weight:bold; cursor:pointer; margin-top:6px; width:100%;">Cancelar Reserva</button>'
+                    : '';
+
+                html += '<div class="item-checkin">' +
+                    '<div style="font-size:13px;">' +
+                        '<span style="background:#e0f2fe; color:#0369a1; padding:2px 6px; border-radius:4px; font-weight:bold; font-size:11px;">' + r.clave_pnr + '</span> ' +
+                        '<strong>' + r.nombre_pasajero + '</strong><br>' +
+                        '<span style="color:#334155; font-weight:600;">' + r.origen + ' → ' + r.destino + '</span><br>' +
+                        '<span style="color:#64748b; font-size:12px;">Fecha: ' + r.fecha_salida + ' (' + r.hora_salida + ') • Asiento: <strong>' + r.asiento + '</strong></span>' +
+                    '</div>' +
+                    '<div style="display:flex; flex-direction:column; align-items:stretch;">' + btnCheck + btnCancelar + '</div>' +
+                '</div>';
+            }
+            cont.innerHTML = html;
+        }
+
+        async function hacerCheckin(pnr) {
+            await fetch('api.php?accion=checkin', {
+                method: 'POST',
+                body: JSON.stringify({ pnr: pnr })
+            });
+            document.querySelector('form').dispatchEvent(new Event('submit'));
+        }
+
+        async function cancelarReserva(pnr) {
+            var seguro = confirm('AVISO IMPORTANTE: No hay reembolsos por cancelación de reserva.\n\n¿Estás seguro de que deseas cancelar tu reservación ' + pnr + ' y liberar el asiento?');
+            if (!seguro) return;
+
+            const res = await fetch('api.php?accion=cancelar_reserva', {
+                method: 'POST',
+                body: JSON.stringify({ pnr: pnr })
+            });
+            const data = await res.json();
+            if (data.ok) {
+                alert('Tu reservación ' + pnr + ' ha sido cancelada y el asiento quedó libre nuevamente.');
+                document.querySelector('form').dispatchEvent(new Event('submit'));
+            }
+        }
+    </script>
+</body>
+</html>
