@@ -48,7 +48,7 @@
                     <button type="submit" class="btn-azul">Buscar</button>
                 </div>
             </form>
-            <button type="button" onclick="verTodos()" class="btn-gris-ancho">Borrar Seleccion</button>
+            <button type="button" onclick="verTodos()" class="btn-gris-ancho">Ver Todos los Vuelos</button>
         </section>
 
         <section>
@@ -76,9 +76,6 @@
                 <div id="contenedor-pasajeros" style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px;"></div>
                 <div style="background: #f8fafc; border: 1px solid #cbd5e1; padding: 12px; border-radius: 6px; margin-bottom: 14px;">
                     <h4 style="font-size: 12px; color: #334155; margin-bottom: 8px;">💳 Simulación de Pago con Tarjeta</h4>
-                                    <!-- Simulación de Pago con Tarjeta -->
-                <div style="background: #f8fafc; border: 1px solid #cbd5e1; padding: 12px; border-radius: 6px; margin-bottom: 14px;">
-                    <h4 style="font-size: 12px; color: #334155; margin-bottom: 8px;">💳 Simulación de Pago con Tarjeta</h4>
                     <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px;">
                         <div class="campo">
                             <label>Número de Tarjeta (16 dígitos) *</label>
@@ -94,7 +91,6 @@
                         </div>
                     </div>
                 </div>
-
                 <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #e2e8f0; padding-top: 10px; margin-bottom: 12px;">
                     <div>
                         <strong>Total a Pagar:</strong>
@@ -102,10 +98,10 @@
                     </div>
                     <span id="modal-precio" class="precio-valor" style="font-size: 20px;">$0.00 MXN</span>
                 </div>
-                                <div style="background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 10px; border-radius: 6px; font-size: 11px; margin-bottom: 12px; text-align: center;">
+                <div style="background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 10px; border-radius: 6px; font-size: 11px; margin-bottom: 12px; text-align: center;">
                     ⚠️ <strong>Política de Cancelación:</strong> Al confirmar tu compra aceptas que <strong>no hay reembolsos</strong> por cancelación de reserva.
                 </div>
-                <button type="submit" class="btn-azul">Confirmar Pago</button>
+                <button type="submit" class="btn-azul">Simular Pago y Confirmar Boletos</button>
             </form>
         </div>
     </div>
@@ -158,9 +154,9 @@
 
     window.onload = function() {
         var hoy = new Date().toISOString().split('T')[0];
-        document.getElementById('adm-fecha').min = hoy;
-        document.getElementById('busq-fecha').min = hoy;
-        document.getElementById('busq-regreso').min = hoy;
+        if (document.getElementById('adm-fecha')) document.getElementById('adm-fecha').min = hoy;
+        if (document.getElementById('busq-fecha')) document.getElementById('busq-fecha').min = hoy;
+        if (document.getElementById('busq-regreso')) document.getElementById('busq-regreso').min = hoy;
         cargarVuelos();
         if (window.location.search.includes('admin=1')) abrirAdmin();
     };
@@ -168,13 +164,8 @@
     function cambiarTipoViaje(esRedondo) {
         var box = document.getElementById('box-reg');
         var inpReg = document.getElementById('busq-regreso');
-        if (esRedondo) {
-            box.classList.remove('oculto');
-            actualizarMinRegreso();
-        } else {
-            box.classList.add('oculto');
-            inpReg.value = '';
-        }
+        if (esRedondo) { box.classList.remove('oculto'); actualizarMinRegreso(); }
+        else { box.classList.add('oculto'); inpReg.value = ''; }
     }
 
     function actualizarMinRegreso() {
@@ -198,40 +189,22 @@
             var o = (busquedaDatos && busquedaDatos.o) ? busquedaDatos.o : 'CDMX';
             var d = (busquedaDatos && busquedaDatos.d) ? busquedaDatos.d : 'Cancún';
             var f = (busquedaDatos && busquedaDatos.f) ? busquedaDatos.f : new Date().toISOString().split('T')[0];
-
             grid.innerHTML = '<div class="caja-blanca" style="grid-column: 1 / -1; text-align: center;">' +
                 '<p style="font-size: 14px; font-weight: bold; margin-bottom: 8px;">No encontramos vuelos programados para esa búsqueda.</p>' +
-                '<p style="font-size: 12px; color: #64748b; margin-bottom: 14px;">¿Deseas habilitar y crear este vuelo ahora mismo para reservar?</p>' +
                 '<button type="button" onclick="crearVueloRapido(\'' + o + '\', \'' + d + '\', \'' + f + '\')" class="btn-verde" style="padding: 10px 18px;">+ Crear Vuelo ' + o.toUpperCase() + ' → ' + d.toUpperCase() + ' (' + f + ')</button>' +
             '</div>';
             return;
         }
-
         var html = '';
         for (var i = 0; i < lista.length; i++) {
             var v = lista[i];
             var etqClase = v.agotado == 1 ? 'etiqueta-roja' : 'etiqueta-verde';
             var etqTexto = v.agotado == 1 ? 'Agotado' : 'Disponible';
-            var boton = v.agotado == 1 
-                ? '<button disabled class="btn-agotado">Agotado</button>'
-                : '<button onclick="abrirReserva(' + v.id_vuelo + ')" class="btn-azul">Reservar Boletos</button>';
-
-            html += '<div class="tarjeta-vuelo">' +
-                '<div class="tarjeta-img"><img src="' + v.imagen_url + '"><span class="etiqueta ' + etqClase + '">' + etqTexto + '</span></div>' +
-                '<div class="tarjeta-cuerpo">' +
-                    '<div>' +
-                        '<div class="tarjeta-ruta">' + v.origen.toUpperCase() + ' → ' + v.destino.toUpperCase() + '</div>' +
-                        '<div class="tarjeta-info">' +
-                            '<div class="fila-info"><span>📅 Fecha:</span><strong>' + v.fecha_salida + '</strong></div>' +
-                            '<div class="fila-info"><span>🕒 Salida:</span><strong>' + v.hora_salida + '</strong></div>' +
-                        '</div>' +
-                    '</div>' +
-                    '<div>' +
-                        '<div class="tarjeta-precio"><span style="font-size:11px; color:#94a3b8;">Tarifa Regular</span><span class="precio-valor">$' + parseFloat(v.tarifa).toFixed(2) + ' MXN</span></div>' +
-                        boton +
-                    '</div>' +
-                '</div>' +
-            '</div>';
+            var boton = v.agotado == 1 ? '<button disabled class="btn-agotado">Agotado</button>' : '<button onclick="abrirReserva(' + v.id_vuelo + ')" class="btn-azul">Reservar Boletos</button>';
+            html += '<div class="tarjeta-vuelo"><div class="tarjeta-img"><img src="' + v.imagen_url + '"><span class="etiqueta ' + etqClase + '">' + etqTexto + '</span></div>' +
+                '<div class="tarjeta-cuerpo"><div><div class="tarjeta-ruta">' + v.origen.toUpperCase() + ' → ' + v.destino.toUpperCase() + '</div>' +
+                '<div class="tarjeta-info"><div class="fila-info"><span>📅 Fecha:</span><strong>' + v.fecha_salida + '</strong></div><div class="fila-info"><span>🕒 Salida:</span><strong>' + v.hora_salida + '</strong></div></div></div>' +
+                '<div><div class="tarjeta-precio"><span style="font-size:11px; color:#94a3b8;">Tarifa Regular</span><span class="precio-valor">$' + parseFloat(v.tarifa).toFixed(2) + ' MXN</span></div>' + boton + '</div></div></div>';
         }
         grid.innerHTML = html;
     }
@@ -239,62 +212,39 @@
     async function crearVueloRapido(origen, destino, fecha) {
         var hoy = new Date().toISOString().split('T')[0];
         if (fecha < hoy) fecha = hoy;
-        const res = await fetch('api.php?accion=agregar_vuelo', {
-            method: 'POST',
-            body: JSON.stringify({ origen: origen.toUpperCase(), destino: destino, fecha: fecha, hora: '13:30', tarifa: 1690 })
-        });
+        const res = await fetch('api.php?accion=agregar_vuelo', { method: 'POST', body: JSON.stringify({ origen: origen.toUpperCase(), destino: destino, fecha: fecha, hora: '13:30', tarifa: 1690 }) });
         const data = await res.json();
-        if (data.ok) {
-            alert('¡Vuelo creado exitosamente! Ya puedes seleccionarlo.');
-            await cargarVuelos();
-        }
+        if (data.ok) { alert('¡Vuelo creado!'); await cargarVuelos(); }
     }
 
     function filtrarVuelos(e) {
         e.preventDefault();
-        var oRaw = document.getElementById('busq-origen').value.trim();
-        var dRaw = document.getElementById('busq-destino').value.trim();
-        var f = document.getElementById('busq-fecha').value;
+        var oRaw = document.getElementById('busq-origen').value.trim(), dRaw = document.getElementById('busq-destino').value.trim(), f = document.getElementById('busq-fecha').value;
         var o = oRaw.toLowerCase(), d = dRaw.toLowerCase();
-
-        var filtrados = vuelos.filter(function(v) {
-            return (!o || v.origen.toLowerCase().includes(o)) && (!d || v.destino.toLowerCase().includes(d)) && (!f || v.fecha_salida === f);
-        });
-        renderTarjetas(filtrados, { o: oRaw, d: dRaw, f: f });
+        renderTarjetas(vuelos.filter(function(v) { return (!o || v.origen.toLowerCase().includes(o)) && (!d || v.destino.toLowerCase().includes(d)) && (!f || v.fecha_salida === f); }), { o: oRaw, d: dRaw, f: f });
     }
 
     function verTodos() {
-        document.getElementById('busq-origen').value = '';
-        document.getElementById('busq-destino').value = '';
-        document.getElementById('busq-fecha').value = '';
-        document.getElementById('busq-regreso').value = '';
+        document.getElementById('busq-origen').value = ''; document.getElementById('busq-destino').value = ''; document.getElementById('busq-fecha').value = ''; document.getElementById('busq-regreso').value = '';
         renderTarjetas(vuelos);
     }
+
     function abrirReserva(id) {
         vueloActual = vuelos.find(function(v) { return v.id_vuelo == id; });
         asientosElegidos = [];
         document.getElementById('modal-titulo').innerText = vueloActual.origen + ' → ' + vueloActual.destino;
-        document.getElementById('pago-tarjeta').value = '';
-        document.getElementById('pago-exp').value = '';
-        document.getElementById('pago-cvv').value = '';
-        actualizarResumenCompra();
-        renderAsientos();
+        document.getElementById('pago-tarjeta').value = ''; document.getElementById('pago-exp').value = ''; document.getElementById('pago-cvv').value = '';
+        actualizarResumenCompra(); renderAsientos();
         document.getElementById('modal-reserva').classList.add('activo');
     }
-
     function renderAsientos() {
-        var filas = new Array(1, 2, 3, 4, 5);
-        var cols = ['A', 'B', '', 'C', 'D'];
-        var html = '';
+        var filas = new Array(1, 2, 3, 4, 5), cols = ['A', 'B', '', 'C', 'D'], html = '';
         for (var i = 0; i < filas.length; i++) {
             for (var j = 0; j < cols.length; j++) {
                 var f = filas[i], c = cols[j];
-                if (c === '') {
-                    html += '<div style="padding-top:6px; font-weight:bold; color:#94a3b8;">' + f + '</div>';
-                } else {
-                    var cod = f + c;
-                    var oc = vueloActual.ocupados.includes(cod);
-                    var sel = asientosElegidos.includes(cod);
+                if (c === '') html += '<div style="padding-top:6px; font-weight:bold; color:#94a3b8;">' + f + '</div>';
+                else {
+                    var cod = f + c, oc = vueloActual.ocupados.includes(cod), sel = asientosElegidos.includes(cod);
                     var cls = oc ? 'asiento ocupado' : (sel ? 'asiento seleccionado' : 'asiento');
                     html += '<div onclick="toggleAsiento(\'' + cod + '\',' + oc + ')" class="' + cls + '">' + cod + '</div>';
                 }
@@ -306,42 +256,31 @@
     function toggleAsiento(cod, ocupado) {
         if (ocupado) return;
         var idx = asientosElegidos.indexOf(cod);
-        if (idx > -1) asientosElegidos.splice(idx, 1);
-        else asientosElegidos.push(cod);
-        renderAsientos();
-        actualizarResumenCompra();
+        if (idx > -1) asientosElegidos.splice(idx, 1); else asientosElegidos.push(cod);
+        renderAsientos(); actualizarResumenCompra();
     }
 
     function actualizarResumenCompra() {
-        var cant = asientosElegidos.length;
-        var tarifa = parseFloat(vueloActual.tarifa);
-        var total = cant * tarifa;
-
+        var cant = asientosElegidos.length, tarifa = parseFloat(vueloActual.tarifa), total = cant * tarifa;
         document.getElementById('cant-asientos').innerText = cant;
         document.getElementById('txt-asiento').innerText = cant > 0 ? asientosElegidos.join(', ') : 'Ninguno';
         document.getElementById('desglose-precio').innerText = cant + ' boleto(s) × $' + tarifa.toFixed(2) + ' MXN';
         document.getElementById('modal-precio').innerText = '$' + total.toFixed(2) + ' MXN';
 
-        var cont = document.getElementById('contenedor-pasajeros');
-        var html = '';
-                var cont = document.getElementById('contenedor-pasajeros');
-        var html = '';
+        var cont = document.getElementById('contenedor-pasajeros'), html = '';
         for (var i = 0; i < cant; i++) {
             var as = asientosElegidos[i];
             html += '<div style="border: 1px solid #cbd5e1; padding: 12px; border-radius: 6px; background: #ffffff;">' +
                 '<div style="font-size: 12px; font-weight: bold; color: #0284c7; margin-bottom: 8px;">Pasajero ' + (i + 1) + ' — Asiento ' + as + '</div>' +
-                '<div class="campo" style="margin-bottom: 8px;">' +
-                    '<label>Nombre Completo (Máx. 30 caracteres) *</label>' +
-                    '<input type="text" class="pas-nombre" data-asiento="' + as + '" maxlength="30" autocomplete="off" required placeholder="Nombre y apellido">' +
-                '</div>' +
+                '<div class="campo" style="margin-bottom: 8px;"><label>Nombre Completo (Máx. 30 caracteres) *</label><input type="text" class="pas-nombre" data-asiento="' + as + '" maxlength="30" autocomplete="off" required placeholder="Nombre y apellido"></div>' +
                 '<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">' +
-                    '<div class="campo"><label>Correo Electrónico (Para Check-in) *</label><input type="email" class="pas-correo" autocomplete="off" required placeholder="correo@ejemplo.com"></div>' +
+                    '<div class="campo"><label>Correo Electrónico *</label><input type="email" class="pas-correo" autocomplete="off" required placeholder="correo@ejemplo.com"></div>' +
                     '<div class="campo"><label>Teléfono (10 dígitos) *</label><input type="tel" class="pas-tel" maxlength="10" minlength="10" pattern="\\d{10}" autocomplete="off" required placeholder="5512345678" oninput="this.value=this.value.replace(/\\D/g,\'\')"></div>' +
-                '</div>' +
-            '</div>';
+                '</div></div>';
         }
         cont.innerHTML = html;
     }
+
     function formatearVencimiento(input) {
         var val = input.value.replace(/\D/g, '');
         if (val.length >= 2) {
@@ -349,64 +288,34 @@
             if (mes < 1) val = '01' + val.substring(2);
             if (mes > 12) val = '12' + val.substring(2);
         }
-        if (val.length > 2) {
-            input.value = val.substring(0, 2) + '/' + val.substring(2, 4);
-        } else {
-            input.value = val;
-        }
+        input.value = val.length > 2 ? val.substring(0, 2) + '/' + val.substring(2, 4) : val;
     }
+
     async function guardarCompra(e) {
         e.preventDefault();
         if (asientosElegidos.length === 0) return alert('Selecciona al menos un asiento.');
         var exp = document.getElementById('pago-exp').value;
-        if (!/^\d{2}\/\d{2}$/.test(exp)) {
-            return alert('Ingresa una fecha de vencimiento válida en formato MM/AA.');
-        }
-        var partes = exp.split('/');
-        var mesTarjeta = parseInt(partes[0], 10);
-        var anioTarjeta = 2000 + parseInt(partes[1], 10);
-        var hoy = new Date();
-        var mesActual = hoy.getMonth() + 1;
-        var anioActual = hoy.getFullYear();
+        if (!/^\d{2}\/\d{2}$/.test(exp)) return alert('Fecha de vencimiento inválida (MM/AA).');
+        var partes = exp.split('/'), mesT = parseInt(partes[0], 10), anioT = 2000 + parseInt(partes[1], 10), hoy = new Date();
+        if (anioT < hoy.getFullYear() || (anioT === hoy.getFullYear() && mesT < (hoy.getMonth() + 1))) return alert('La tarjeta está vencida.');
 
-        if (anioTarjeta < anioActual || (anioTarjeta === anioActual && mesTarjeta < mesActual)) {
-            return alert('La tarjeta está vencida. Ingresa una fecha de vencimiento vigente.');
-        }
-        var nombres = document.querySelectorAll('.pas-nombre');
-        var correos = document.querySelectorAll('.pas-correo');
-        var tels = document.querySelectorAll('.pas-tel');
-        var listaPasajeros = [];
-
+        var nombres = document.querySelectorAll('.pas-nombre'), correos = document.querySelectorAll('.pas-correo'), tels = document.querySelectorAll('.pas-tel'), lista = [];
         for (var i = 0; i < nombres.length; i++) {
-            if (tels[i].value.length !== 10) return alert('El teléfono del pasajero ' + (i + 1) + ' debe tener exactamente 10 dígitos.');
-            listaPasajeros.push({
-                asiento: nombres[i].getAttribute('data-asiento'),
-                nombre: nombres[i].value,
-                correo: correos[i].value,
-                telefono: tels[i].value
-            });
+            if (tels[i].value.length !== 10) return alert('Teléfono debe tener 10 dígitos.');
+            lista.push({ asiento: nombres[i].getAttribute('data-asiento'), nombre: nombres[i].value, correo: correos[i].value, telefono: tels[i].value });
         }
-
-        const res = await fetch('api.php?accion=comprar_multiple', {
-            method: 'POST',
-            body: JSON.stringify({ id_vuelo: vueloActual.id_vuelo, pasajeros: listaPasajeros })
-        });
+        const res = await fetch('api.php?accion=comprar_multiple', { method: 'POST', body: JSON.stringify({ id_vuelo: vueloActual.id_vuelo, pasajeros: lista }) });
         const data = await res.json();
-        if (data.ok) {
-            alert('¡Pago simulado aprobado!\nClaves generadas: ' + data.claves + '\nRealiza tu Check-in con el correo registrado.');
-            cerrarModales();
-            cargarVuelos();
-        } else {
-            alert(data.error);
-        }
+        if (data.ok) { alert('¡Pago aprobado! Claves: ' + data.claves); cerrarModales(); cargarVuelos(); }
+        else alert(data.error);
     }
+
     function abrirAdmin() {
         document.getElementById('modal-admin').classList.add('activo');
         if (sessionStorage.getItem('admin_autorizado') === 'true') {
             document.getElementById('login-admin').classList.add('oculto');
             document.getElementById('contenido-admin').classList.remove('oculto');
-            cargarDatosAdmin();
-            renderTablaVuelosAdmin();
+            cargarDatosAdmin(); renderTablaVuelosAdmin();
         } else {
             document.getElementById('login-admin').classList.remove('oculto');
             document.getElementById('contenido-admin').classList.add('oculto');
@@ -416,18 +325,11 @@
 
     function validarAdmin(e) {
         e.preventDefault();
-        if (document.getElementById('pass-admin').value === 'admin123') {
-            sessionStorage.setItem('admin_autorizado', 'true');
-            abrirAdmin();
-        } else {
-            alert('Contraseña incorrecta.');
-        }
+        if (document.getElementById('pass-admin').value === 'admin123') { sessionStorage.setItem('admin_autorizado', 'true'); abrirAdmin(); }
+        else alert('Contraseña incorrecta.');
     }
 
-    function cerrarSesionAdmin() {
-        sessionStorage.removeItem('admin_autorizado');
-        cerrarModales();
-    }
+    function cerrarSesionAdmin() { sessionStorage.removeItem('admin_autorizado'); cerrarModales(); }
 
     function renderTablaVuelosAdmin() {
         var html = '';
@@ -439,74 +341,42 @@
         document.getElementById('tabla-admin-vuelos').innerHTML = html;
     }
 
-        async function cargarDatosAdmin() {
+    async function cargarDatosAdmin() {
         const res = await fetch('api.php?accion=admin_lista');
         const lista = await res.json();
         var html = '';
         for (var i = 0; i < lista.length; i++) {
             var r = lista[i];
-            var est = r.abordado == 1 ? '<span style="color:#059669; font-weight:bold;">✈ ABORDADO</span>'
-                : (r.checkin_realizado == 1 ? '<button type="button" onclick="marcarAbordaje(\'' + r.clave_pnr + '\')" class="btn-azul" style="padding:4px 8px; font-size:11px; width:auto;">Marcar Abordaje</button>'
-                : '<span style="color:#d97706; font-weight:bold;">PENDIENTE CHECK-IN</span>');
-
-            var btnEliminar = '<button type="button" onclick="eliminarPasajeroAdmin(\'' + r.clave_pnr + '\')" style="background:#ef4444; color:white; border:none; padding:4px 8px; border-radius:4px; font-size:11px; cursor:pointer; margin-left:6px;">Eliminar</button>';
-
-            html += '<tr>' +
-                '<td><strong>' + r.clave_pnr + '</strong></td>' +
-                '<td>' + r.nombre_pasajero + '</td>' +
-                '<td>' + r.correo_pasajero + '</td>' +
-                '<td>' + r.origen + ' → ' + r.destino + ' (' + r.asiento + ')</td>' +
-                '<td>' + est + btnEliminar + '</td>' +
-            '</tr>';
+            var est = r.abordado == 1 ? '<span style="color:#059669; font-weight:bold;">✈ ABORDADO</span>' : (r.checkin_realizado == 1 ? '<button type="button" onclick="marcarAbordaje(\'' + r.clave_pnr + '\')" class="btn-azul" style="padding:4px 8px; font-size:11px; width:auto;">Marcar Abordaje</button>' : '<span style="color:#d97706; font-weight:bold;">PENDIENTE CHECK-IN</span>');
+            var btnDel = '<button type="button" onclick="eliminarPasajeroAdmin(\'' + r.clave_pnr + '\')" style="background:#ef4444; color:white; border:none; padding:4px 8px; border-radius:4px; font-size:11px; cursor:pointer; margin-left:6px;">Eliminar</button>';
+            html += '<tr><td><strong>' + r.clave_pnr + '</strong></td><td>' + r.nombre_pasajero + '</td><td>' + r.correo_pasajero + '</td><td>' + r.origen + ' → ' + r.destino + ' (' + r.asiento + ')</td><td>' + est + btnDel + '</td></tr>';
         }
         document.getElementById('tabla-admin').innerHTML = html;
     }
 
     async function eliminarPasajeroAdmin(pnr) {
-        if (!confirm('¿Eliminar la reservación ' + pnr + '? Esto borrará al pasajero y liberará su asiento.')) return;
-        const res = await fetch('api.php?accion=cancelar_reserva', {
-            method: 'POST',
-            body: JSON.stringify({ pnr: pnr })
-        });
-        const data = await res.json();
-        if (data.ok) {
-            alert('Pasajero eliminado y asiento liberado.');
-            await cargarVuelos();
-            cargarDatosAdmin();
-        }
+        if (!confirm('¿Eliminar reservación ' + pnr + '?')) return;
+        const res = await fetch('api.php?accion=cancelar_reserva', { method: 'POST', body: JSON.stringify({ pnr: pnr }) });
+        if ((await res.json()).ok) { await cargarVuelos(); cargarDatosAdmin(); }
     }
 
     async function nuevoVueloAdmin(e) {
         e.preventDefault();
-        const res = await fetch('api.php?accion=agregar_vuelo', {
-            method: 'POST',
-            body: JSON.stringify({
-                origen: document.getElementById('adm-origen').value,
-                destino: document.getElementById('adm-destino').value,
-                fecha: document.getElementById('adm-fecha').value,
-                hora: document.getElementById('adm-hora').value,
-                tarifa: document.getElementById('adm-tarifa').value
-            })
-        });
+        const res = await fetch('api.php?accion=agregar_vuelo', { method: 'POST', body: JSON.stringify({ origen: document.getElementById('adm-origen').value, destino: document.getElementById('adm-destino').value, fecha: document.getElementById('adm-fecha').value, hora: document.getElementById('adm-hora').value, tarifa: document.getElementById('adm-tarifa').value }) });
         const data = await res.json();
-        if (data.ok) {
-            alert('Vuelo agregado.');
-            await cargarVuelos();
-        } else alert(data.error);
+        if (data.ok) { alert('Vuelo agregado.'); await cargarVuelos(); } else alert(data.error);
     }
 
     async function eliminarVuelo(id) {
-        if (!confirm('¿Eliminar este vuelo?')) return;
+        if (!confirm('¿Eliminar vuelo?')) return;
         await fetch('api.php?accion=eliminar_vuelo', { method: 'POST', body: JSON.stringify({ id_vuelo: id }) });
-        await cargarVuelos();
-        cargarDatosAdmin();
+        await cargarVuelos(); cargarDatosAdmin();
     }
 
     async function marcarAbordaje(pnr) {
         const res = await fetch('api.php?accion=abordar', { method: 'POST', body: JSON.stringify({ pnr: pnr }) });
         const data = await res.json();
-        if (data.ok) cargarDatosAdmin();
-        else alert(data.error);
+        if (data.ok) cargarDatosAdmin(); else alert(data.error);
     }
 
     function cerrarModales() {
