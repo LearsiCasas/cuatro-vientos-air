@@ -229,12 +229,22 @@
         renderTarjetas(vuelos);
     }
 
-    function abrirReserva(id) {
+        function abrirReserva(id) {
+        var correoUsuario = sessionStorage.getItem('usuario_correo');
+        if (!correoUsuario) {
+            alert('Debes iniciar sesión o registrarte para poder reservar boletos.');
+            window.location.href = 'index.html';
+            return;
+        }
+
         vueloActual = vuelos.find(function(v) { return v.id_vuelo == id; });
         asientosElegidos = [];
         document.getElementById('modal-titulo').innerText = vueloActual.origen + ' → ' + vueloActual.destino;
-        document.getElementById('pago-tarjeta').value = ''; document.getElementById('pago-exp').value = ''; document.getElementById('pago-cvv').value = '';
-        actualizarResumenCompra(); renderAsientos();
+        document.getElementById('pago-tarjeta').value = '';
+        document.getElementById('pago-exp').value = '';
+        document.getElementById('pago-cvv').value = '';
+        actualizarResumenCompra();
+        renderAsientos();
         document.getElementById('modal-reserva').classList.add('activo');
     }
     function renderAsientos() {
@@ -260,23 +270,37 @@
         renderAsientos(); actualizarResumenCompra();
     }
 
-    function actualizarResumenCompra() {
-        var cant = asientosElegidos.length, tarifa = parseFloat(vueloActual.tarifa), total = cant * tarifa;
+        function actualizarResumenCompra() {
+        var cant = asientosElegidos.length;
+        var tarifa = parseFloat(vueloActual.tarifa);
+        var total = cant * tarifa;
+        var nombreSesion = sessionStorage.getItem('usuario_nombre') || '';
+        var correoSesion = sessionStorage.getItem('usuario_correo') || '';
+
         document.getElementById('cant-asientos').innerText = cant;
         document.getElementById('txt-asiento').innerText = cant > 0 ? asientosElegidos.join(', ') : 'Ninguno';
         document.getElementById('desglose-precio').innerText = cant + ' boleto(s) × $' + tarifa.toFixed(2) + ' MXN';
         document.getElementById('modal-precio').innerText = '$' + total.toFixed(2) + ' MXN';
 
-        var cont = document.getElementById('contenedor-pasajeros'), html = '';
+        var cont = document.getElementById('contenedor-pasajeros');
+        var html = '';
         for (var i = 0; i < cant; i++) {
             var as = asientosElegidos[i];
+            var valNombre = (i === 0) ? nombreSesion : '';
+            var valCorreo = (i === 0) ? correoSesion : '';
+            var soloLectura = (i === 0 && correoSesion !== '') ? 'readonly style="background:#f1f5f9;"' : '';
+
             html += '<div style="border: 1px solid #cbd5e1; padding: 12px; border-radius: 6px; background: #ffffff;">' +
                 '<div style="font-size: 12px; font-weight: bold; color: #0284c7; margin-bottom: 8px;">Pasajero ' + (i + 1) + ' — Asiento ' + as + '</div>' +
-                '<div class="campo" style="margin-bottom: 8px;"><label>Nombre Completo (Máx. 30 caracteres) *</label><input type="text" class="pas-nombre" data-asiento="' + as + '" maxlength="30" autocomplete="off" required placeholder="Nombre y apellido"></div>' +
+                '<div class="campo" style="margin-bottom: 8px;">' +
+                    '<label>Nombre Completo (Máx. 30 caracteres) *</label>' +
+                    '<input type="text" class="pas-nombre" data-asiento="' + as + '" value="' + valNombre + '" maxlength="30" autocomplete="off" required placeholder="Nombre y apellido">' +
+                '</div>' +
                 '<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">' +
-                    '<div class="campo"><label>Correo Electrónico *</label><input type="email" class="pas-correo" autocomplete="off" required placeholder="correo@ejemplo.com"></div>' +
+                    '<div class="campo"><label>Correo Electrónico (Para Check-in) *</label><input type="email" class="pas-correo" value="' + valCorreo + '" ' + soloLectura + ' autocomplete="off" required placeholder="correo@ejemplo.com"></div>' +
                     '<div class="campo"><label>Teléfono (10 dígitos) *</label><input type="tel" class="pas-tel" maxlength="10" minlength="10" pattern="\\d{10}" autocomplete="off" required placeholder="5512345678" oninput="this.value=this.value.replace(/\\D/g,\'\')"></div>' +
-                '</div></div>';
+                '</div>' +
+            '</div>';
         }
         cont.innerHTML = html;
     }

@@ -47,7 +47,7 @@
                 <button type="button" onclick="abrirModalAuth('login')" class="btn-nav-login">Iniciar Sesión</button>
                 <button type="button" onclick="abrirModalAuth('registro')" class="btn-nav-registro">Registrarse</button>
             </div>
-            <div id="info-usuario" class="oculto" style="display: flex; align-items: center; gap: 8px; font-size: 12px;">
+            <div id="info-usuario" class="oculto" style="align-items: center; gap: 8px; font-size: 12px;">
                 <span style="color: #6ee7b7; font-weight: bold;">👤 <span id="nombre-usuario-nav"></span></span>
                 <button type="button" onclick="cerrarSesionUsuario()" style="background:#ef4444; color:white; border:none; padding:4px 8px; border-radius:4px; font-size:10px; cursor:pointer;">Salir</button>
             </div>
@@ -137,16 +137,21 @@
         };
 
         function actualizarBarraUsuario() {
-            var nombre = sessionStorage.getItem('usuario_nombre');
-            if (nombre) {
-                document.getElementById('botones-auth').style.display = 'none';
-                document.getElementById('info-usuario').classList.remove('oculto');
-                document.getElementById('nombre-usuario-nav').innerText = nombre;
-            } else {
-                document.getElementById('botones-auth').style.display = 'flex';
-                document.getElementById('info-usuario').classList.add('oculto');
-            }
-        }
+    var nombre = sessionStorage.getItem('usuario_nombre');
+    var botonesAuth = document.getElementById('botones-auth');
+    var infoUsuario = document.getElementById('info-usuario');
+
+    if (nombre) {
+        botonesAuth.style.display = 'none';
+        infoUsuario.style.display = 'flex';
+        document.getElementById('nombre-usuario-nav').innerText = nombre;
+    } else {
+        botonesAuth.style.display = 'flex';
+        infoUsuario.style.display = 'none';
+        document.getElementById('nombre-usuario-nav').innerText = '';
+    }
+}
+
 
         function abrirModalAuth(tipo) {
             cerrarModalesAuth();
