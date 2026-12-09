@@ -128,4 +128,36 @@ if ($accion === 'cancelar_reserva') {
     echo json_encode(['ok' => $stmt->rowCount() > 0]);
     exit;
 }
+// 10. Registrar nuevo usuario
+if ($accion === 'registrar_usuario') {
+    try {
+        $nombre = trim($datos['nombre'] ?? '');
+        $correo = strtolower(trim($datos['correo'] ?? ''));
+        $pass = password_hash($datos['password'] ?? '', PASSWORD_DEFAULT);
+
+        $stmt = $pdo->prepare("INSERT INTO usuarios (nombre, correo, password) VALUES (?, ?, ?)");
+        $stmt->execute([$nombre, $correo, $pass]);
+        echo json_encode(['ok' => true, 'nombre' => $nombre, 'correo' => $correo]);
+    } catch (Exception $e) {
+        echo json_encode(['ok' => false, 'error' => 'Ese correo ya está registrado. Intenta iniciar sesión.']);
+    }
+    exit;
+}
+
+// 11. Iniciar sesión de usuario
+if ($accion === 'login_usuario') {
+    $correo = strtolower(trim($datos['correo'] ?? ''));
+    $pass = $datos['password'] ?? '';
+
+    $stmt = $pdo->prepare("SELECT * FROM usuarios WHERE correo = ?");
+    $stmt->execute([$correo]);
+    $usuario = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if ($usuario && password_verify($pass, $usuario['password'])) {
+        echo json_encode(['ok' => true, 'nombre' => $usuario['nombre'], 'correo' => $usuario['correo']]);
+    } else {
+        echo json_encode(['ok' => false, 'error' => 'Correo o contraseña incorrectos.']);
+    }
+    exit;
+}
 ?>

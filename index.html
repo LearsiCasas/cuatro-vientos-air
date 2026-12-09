@@ -13,87 +13,27 @@
             padding: 90px 20px;
             border-bottom: 4px solid #f59e0b;
         }
-        .hero-portada h1 {
-            font-size: 32px;
-            font-weight: 800;
-            margin-bottom: 14px;
-        }
-        .hero-portada p {
-            color: #cbd5e1;
-            font-size: 14px;
-            max-width: 580px;
-            margin: 0 auto 28px auto;
-            line-height: 1.5;
-        }
-        .hero-botones {
-            display: flex;
-            justify-content: center;
-            gap: 14px;
-        }
-        .btn-hero-amarillo {
-            background-color: #f59e0b;
-            color: #1e293b;
-            font-weight: bold;
-            font-size: 13px;
-            padding: 11px 22px;
-            border-radius: 6px;
-            text-decoration: none;
-            transition: background 0.2s;
-        }
+        .hero-portada h1 { font-size: 32px; font-weight: 800; margin-bottom: 14px; }
+        .hero-portada p { color: #cbd5e1; font-size: 14px; max-width: 580px; margin: 0 auto 28px auto; line-height: 1.5; }
+        .hero-botones { display: flex; justify-content: center; gap: 14px; }
+        .btn-hero-amarillo { background-color: #f59e0b; color: #1e293b; font-weight: bold; font-size: 13px; padding: 11px 22px; border-radius: 6px; text-decoration: none; transition: background 0.2s; }
         .btn-hero-amarillo:hover { background-color: #d97706; color: #ffffff; }
-        .btn-hero-borde {
-            background-color: rgba(255,255,255,0.08);
-            color: #ffffff;
-            border: 1px solid #94a3b8;
-            font-weight: bold;
-            font-size: 13px;
-            padding: 11px 22px;
-            border-radius: 6px;
-            text-decoration: none;
-            transition: background 0.2s;
-        }
+        .btn-hero-borde { background-color: rgba(255,255,255,0.08); color: #ffffff; border: 1px solid #94a3b8; font-weight: bold; font-size: 13px; padding: 11px 22px; border-radius: 6px; text-decoration: none; transition: background 0.2s; }
         .btn-hero-borde:hover { background-color: rgba(255,255,255,0.18); }
-        .seccion-beneficios {
-            max-width: 960px;
-            margin: 50px auto;
-            padding: 0 20px;
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 24px;
-            flex-grow: 1;
-        }
-        .card-beneficio {
-            background: #ffffff;
-            border-radius: 8px;
-            padding: 32px 20px;
-            text-align: center;
-            border: 1px solid #e2e8f0;
-            border-top: 3px solid #f59e0b;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.04);
-        }
+        .seccion-beneficios { max-width: 960px; margin: 50px auto; padding: 0 20px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; flex-grow: 1; }
+        .card-beneficio { background: #ffffff; border-radius: 8px; padding: 32px 20px; text-align: center; border: 1px solid #e2e8f0; border-top: 3px solid #f59e0b; box-shadow: 0 4px 10px rgba(0,0,0,0.04); }
         .card-beneficio .icono { font-size: 28px; margin-bottom: 12px; }
         .card-beneficio h3 { font-size: 15px; color: #1e293b; margin-bottom: 8px; }
         .card-beneficio p { font-size: 12px; color: #64748b; line-height: 1.5; }
-        .btn-operativo-top {
-            border: 1px solid #64748b;
-            padding: 5px 12px;
-            border-radius: 4px;
-            text-decoration: none;
-            color: #e2e8f0;
-            font-size: 11px;
-        }
+        .nav-acciones { display: flex; align-items: center; gap: 10px; }
+        .btn-nav-login { background: transparent; border: 1px solid #94a3b8; color: #ffffff; padding: 5px 12px; border-radius: 4px; font-size: 11px; font-weight: bold; cursor: pointer; }
+        .btn-nav-login:hover { background-color: rgba(255,255,255,0.12); }
+        .btn-nav-registro { background-color: #f59e0b; border: 1px solid #f59e0b; color: #1e293b; padding: 5px 12px; border-radius: 4px; font-size: 11px; font-weight: bold; cursor: pointer; }
+        .btn-nav-registro:hover { background-color: #d97706; color: #ffffff; }
+        .btn-operativo-top { border: 1px solid #64748b; padding: 5px 12px; border-radius: 4px; text-decoration: none; color: #cbd5e1; font-size: 11px; }
         .btn-operativo-top:hover { background-color: #334155; color: #ffffff; }
-        footer {
-            background-color: #1e2736;
-            color: #94a3b8;
-            text-align: center;
-            padding: 16px;
-            font-size: 11px;
-            margin-top: auto;
-        }
-        @media (max-width: 768px) {
-            .seccion-beneficios { grid-template-columns: 1fr; }
-        }
+        footer { background-color: #1e2736; color: #94a3b8; text-align: center; padding: 16px; font-size: 11px; margin-top: auto; }
+        @media (max-width: 768px) { .seccion-beneficios { grid-template-columns: 1fr; } .nav-acciones { flex-wrap: wrap; } }
     </style>
 </head>
 <body>
@@ -102,7 +42,17 @@
         <div>
             <span class="titulo">✈ Aerolíneas Cuatro Vientos</span>
         </div>
-        <a href="vuelos.html" class="btn-operativo-top">Acceso Operativo</a>
+        <div class="nav-acciones">
+            <div id="botones-auth" style="display: flex; gap: 8px;">
+                <button type="button" onclick="abrirModalAuth('login')" class="btn-nav-login">Iniciar Sesión</button>
+                <button type="button" onclick="abrirModalAuth('registro')" class="btn-nav-registro">Registrarse</button>
+            </div>
+            <div id="info-usuario" class="oculto" style="display: flex; align-items: center; gap: 8px; font-size: 12px;">
+                <span style="color: #6ee7b7; font-weight: bold;">👤 <span id="nombre-usuario-nav"></span></span>
+                <button type="button" onclick="cerrarSesionUsuario()" style="background:#ef4444; color:white; border:none; padding:4px 8px; border-radius:4px; font-size:10px; cursor:pointer;">Salir</button>
+            </div>
+            <a href="vuelos.html?admin=1" class="btn-operativo-top">Acceso Operativo</a>
+        </div>
     </header>
 
     <section class="hero-portada">
@@ -131,10 +81,140 @@
             <p>Consulta tus reservaciones únicamente con tu correo electrónico y descarga tu pase de abordar al instante.</p>
         </div>
     </section>
+    <!-- Modal Iniciar Sesión -->
+    <div id="modal-login" class="modal-fondo">
+        <div class="modal-caja" style="max-width: 380px;">
+            <div class="modal-header">
+                <h3>Iniciar Sesión</h3>
+                <button type="button" class="btn-cerrar" onclick="cerrarModalesAuth()">&times;</button>
+            </div>
+            <form onsubmit="iniciarSesion(event)">
+                <div class="campo" style="margin-bottom: 12px;">
+                    <label>Correo Electrónico *</label>
+                    <input type="email" id="login-correo" required autocomplete="off" placeholder="ejemplo@correo.com">
+                </div>
+                <div class="campo" style="margin-bottom: 16px;">
+                    <label>Contraseña *</label>
+                    <input type="password" id="login-pass" required placeholder="••••••••" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:5px;">
+                </div>
+                <button type="submit" class="btn-azul">Entrar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Registrarse -->
+    <div id="modal-registro" class="modal-fondo">
+        <div class="modal-caja" style="max-width: 380px;">
+            <div class="modal-header">
+                <h3>Crear Cuenta</h3>
+                <button type="button" class="btn-cerrar" onclick="cerrarModalesAuth()">&times;</button>
+            </div>
+            <form onsubmit="registrarUsuario(event)">
+                <div class="campo" style="margin-bottom: 10px;">
+                    <label>Nombre Completo (Máx. 30 caracteres) *</label>
+                    <input type="text" id="reg-nombre" maxlength="30" required autocomplete="off" placeholder="Tu nombre y apellido">
+                </div>
+                <div class="campo" style="margin-bottom: 10px;">
+                    <label>Correo Electrónico *</label>
+                    <input type="email" id="reg-correo" required autocomplete="off" placeholder="ejemplo@correo.com">
+                </div>
+                <div class="campo" style="margin-bottom: 16px;">
+                    <label>Contraseña *</label>
+                    <input type="password" id="reg-pass" minlength="4" required placeholder="Mínimo 4 caracteres" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:5px;">
+                </div>
+                <button type="submit" class="btn-verde" style="width:100%; padding:10px;">Registrarme</button>
+            </form>
+        </div>
+    </div>
 
     <footer>
         © 2026 Aerolíneas Cuatro Vientos. Sistema Integral de Operaciones Aeronáuticas.
     </footer>
 
+    <script>
+        window.onload = function() {
+            actualizarBarraUsuario();
+        };
+
+        function actualizarBarraUsuario() {
+            var nombre = sessionStorage.getItem('usuario_nombre');
+            if (nombre) {
+                document.getElementById('botones-auth').style.display = 'none';
+                document.getElementById('info-usuario').classList.remove('oculto');
+                document.getElementById('nombre-usuario-nav').innerText = nombre;
+            } else {
+                document.getElementById('botones-auth').style.display = 'flex';
+                document.getElementById('info-usuario').classList.add('oculto');
+            }
+        }
+
+        function abrirModalAuth(tipo) {
+            cerrarModalesAuth();
+            if (tipo === 'login') {
+                document.getElementById('login-correo').value = '';
+                document.getElementById('login-pass').value = '';
+                document.getElementById('modal-login').classList.add('activo');
+            } else {
+                document.getElementById('reg-nombre').value = '';
+                document.getElementById('reg-correo').value = '';
+                document.getElementById('reg-pass').value = '';
+                document.getElementById('modal-registro').classList.add('activo');
+            }
+        }
+
+        function cerrarModalesAuth() {
+            document.getElementById('modal-login').classList.remove('activo');
+            document.getElementById('modal-registro').classList.remove('activo');
+        }
+
+        async function registrarUsuario(e) {
+            e.preventDefault();
+            const res = await fetch('api.php?accion=registrar_usuario', {
+                method: 'POST',
+                body: JSON.stringify({
+                    nombre: document.getElementById('reg-nombre').value,
+                    correo: document.getElementById('reg-correo').value,
+                    password: document.getElementById('reg-pass').value
+                })
+            });
+            const data = await res.json();
+            if (data.ok) {
+                sessionStorage.setItem('usuario_nombre', data.nombre);
+                sessionStorage.setItem('usuario_correo', data.correo);
+                alert('¡Registro exitoso! Bienvenido, ' + data.nombre);
+                cerrarModalesAuth();
+                actualizarBarraUsuario();
+            } else {
+                alert(data.error);
+            }
+        }
+
+        async function iniciarSesion(e) {
+            e.preventDefault();
+            const res = await fetch('api.php?accion=login_usuario', {
+                method: 'POST',
+                body: JSON.stringify({
+                    correo: document.getElementById('login-correo').value,
+                    password: document.getElementById('login-pass').value
+                })
+            });
+            const data = await res.json();
+            if (data.ok) {
+                sessionStorage.setItem('usuario_nombre', data.nombre);
+                sessionStorage.setItem('usuario_correo', data.correo);
+                alert('Sesión iniciada correctamente.');
+                cerrarModalesAuth();
+                actualizarBarraUsuario();
+            } else {
+                alert(data.error);
+            }
+        }
+
+        function cerrarSesionUsuario() {
+            sessionStorage.removeItem('usuario_nombre');
+            sessionStorage.removeItem('usuario_correo');
+            actualizarBarraUsuario();
+        }
+    </script>
 </body>
 </html>
